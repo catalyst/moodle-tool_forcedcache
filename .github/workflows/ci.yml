@@ -11,3 +11,4 @@ jobs:
       contents: write
     with:
       disable_behat: true
+      enable_composer_publish: true

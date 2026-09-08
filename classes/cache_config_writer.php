@@ -32,7 +32,7 @@ class tool_forcedcache_cache_config_writer extends cache_config_writer {
     public function config_save() {
     }
 
-    // @codingStandardsIgnoreStart Required as this appears as a useless override, but its not.
+    // phpcs:disable Generic.CodeAnalysis.UselessOverridingMethod.Found -- Required, this widens visibility.
     /**
      * This is a public wrapper for a protected function, needed from cache_config.php.
      *
@@ -42,7 +42,7 @@ class tool_forcedcache_cache_config_writer extends cache_config_writer {
     public static function locate_definitions($coreonly = false) {
         return parent::locate_definitions($coreonly);
     }
-    // @codingStandardsIgnoreEnd
+    // phpcs:enable Generic.CodeAnalysis.UselessOverridingMethod.Found
 
     /**
      * This is a public wrapper for a protected function, needed from cache_config.php.
