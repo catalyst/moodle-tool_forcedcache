@@ -32,6 +32,7 @@ class tool_forcedcache_cache_config_writer extends cache_config_writer {
     public function config_save() {
     }
 
+    // phpcs:disable Generic.CodeAnalysis.UselessOverridingMethod.Found
     /**
      * This is a public wrapper for a protected function, needed from cache_config.php.
      * It looks like a useless override, but it widens the visibility.
@@ -39,10 +40,10 @@ class tool_forcedcache_cache_config_writer extends cache_config_writer {
      * @param bool $coreonly
      * @return array array of located definitions.
      */
-    // phpcs:ignore Generic.CodeAnalysis.UselessOverridingMethod.Found
     public static function locate_definitions($coreonly = false) {
         return parent::locate_definitions($coreonly);
     }
+    // phpcs:enable Generic.CodeAnalysis.UselessOverridingMethod.Found
 
     /**
      * This is a public wrapper for a protected function, needed from cache_config.php.
