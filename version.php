@@ -24,10 +24,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2024093004;
-$plugin->release   = 2024093004;
+$plugin->version   = 2024093005;
+$plugin->release   = 2024093005;
 $plugin->requires  = 2024092700; // Requires 4.5.
 $plugin->component = 'tool_forcedcache'; // Full name of the plugin (used for diagnostics).
 $plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [405, 500];
 $plugin->incompatible = 501;
+$plugin->package = 'Catalyst core plugins';
