@@ -32,17 +32,17 @@ class tool_forcedcache_cache_config_writer extends cache_config_writer {
     public function config_save() {
     }
 
-    // @codingStandardsIgnoreStart Required as this appears as a useless override, but its not.
     /**
      * This is a public wrapper for a protected function, needed from cache_config.php.
+     * It looks like a useless override, but it widens the visibility.
      *
      * @param bool $coreonly
      * @return array array of located definitions.
      */
+    // phpcs:ignore Generic.CodeAnalysis.UselessOverridingMethod.Found
     public static function locate_definitions($coreonly = false) {
         return parent::locate_definitions($coreonly);
     }
-    // @codingStandardsIgnoreEnd
 
     /**
      * This is a public wrapper for a protected function, needed from cache_config.php.
