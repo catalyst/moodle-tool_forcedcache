@@ -137,4 +137,78 @@ final class cache_factory_test extends \advanced_testcase {
         $this->assertFalse($factory->stores_disabled());
         $this->assertSame(['core/config' => $marker], $this->get_property($factory, 'definitions'));
     }
+
+    /**
+     * When tool_forcedcache_cache_config loads before $CFG->siteidentifier is set
+     * (e.g. ABORT_AFTER_CONFIG scripts like r.php), get_site_identifier() must return null
+     * so cache_helper::get_site_identifier() does not cache 'unknown' statically, and
+     * create_config_instance() must discard the stale config once $CFG->siteidentifier loads.
+     *
+     * @covers \tool_forcedcache_cache_config::generate_config_array
+     * @covers \tool_forcedcache_cache_factory::create_config_instance
+     */
+    public function test_siteidentifier_not_cached_as_unknown_when_stores_are_reenabled(): void {
+        global $CFG;
+        $this->resetAfterTest(true);
+
+        $CFG->tool_forcedcache_config_array = [
+            'stores' => [
+                'test_file' => [
+                    'type' => 'file',
+                    'config' => [
+                        'path' => make_temp_directory('forcedcache_siteid_test'),
+                        'autocreate' => 1,
+                    ],
+                ],
+            ],
+            'rules' => [
+                'application' => [['stores' => ['test_file']]],
+                'session' => [['stores' => ['test_file']]],
+                'request' => [],
+            ],
+        ];
+
+        // Ensure PHPUnit's cache_config_testing fixture file exists before swapping the factory singleton.
+        \cache_factory::instance()->create_config_instance();
+
+        $factoryprop = new \ReflectionProperty(\cache_factory::class, 'instance');
+        $factoryprop->setAccessible(true);
+        $originalfactory = $factoryprop->getValue();
+
+        $helperprop = new \ReflectionProperty(\cache_helper::class, 'siteidentifier');
+        $helperprop->setAccessible(true);
+        $originalsiteid = $helperprop->getValue();
+
+        try {
+            // Early bootstrap (ABORT_AFTER_CONFIG): $CFG->siteidentifier is not loaded yet.
+            unset($CFG->siteidentifier);
+
+            $earlyconfig = new \tool_forcedcache_cache_config();
+            $earlyconfig->load();
+            $this->assertNull($earlyconfig->get_site_identifier());
+
+            $factoryclass = new \ReflectionClass(\tool_forcedcache_cache_factory::class);
+            $factory = $factoryclass->newInstanceWithoutConstructor();
+            $this->set_property($factory, 'configs', ['cache_config_testing' => $earlyconfig]);
+
+            $factoryprop->setValue(null, $factory);
+            $helperprop->setValue(null, null);
+
+            $factory->create_config_instance();
+            $this->assertTrue($factory->stores_disabled());
+            $this->assertSame('unknown', \cache_helper::get_site_identifier());
+            $this->assertNull($helperprop->getValue(), 'cache_helper must not cache unknown statically.');
+
+            // Later in the same request, DB loads $CFG->siteidentifier and stores are re-enabled.
+            $CFG->siteidentifier = 'realsiteidentifier';
+            $reloadedconfig = $factory->create_config_instance();
+
+            $this->assertFalse($factory->stores_disabled());
+            $this->assertNotSame($earlyconfig, $reloadedconfig, 'Stale config must be discarded when stores re-enable.');
+            $this->assertNotSame('unknown', \cache_helper::get_site_identifier());
+        } finally {
+            $factoryprop->setValue(null, $originalfactory);
+            $helperprop->setValue(null, $originalsiteid);
+        }
+    }
 }
