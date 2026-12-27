@@ -125,11 +125,9 @@ class tool_forcedcache_cache_config extends cache_config {
         ];
 
         // Get the siteidentifier. Copies pattern from cache_config.
-        // If the siteid is not yet known then we do not want it set which
-        // means the caches will be disabled further down the chain.
-        if (!empty($CFG->siteidentifier)) {
-            $config['siteidentifier'] = md5((string) $CFG->siteidentifier);
-        }
+        // Pass null explicitly when not yet known so cache_config::load() stores null
+        // rather than 'unknown', avoiding static caching of 'unknown' in cache_helper.
+        $config['siteidentifier'] = !empty($CFG->siteidentifier) ? md5((string) $CFG->siteidentifier) : null;
 
         return $config;
     }

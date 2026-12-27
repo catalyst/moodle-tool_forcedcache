@@ -54,6 +54,16 @@ class tool_forcedcache_cache_factory extends cache_factory {
 
         $config = null;
 
+        // If stores were previously disabled (siteid not yet known), discard any
+        // configs, definitions, and caches created in that window so they are rebuilt
+        // with the real siteid before real stores are used.
+        if (!empty($CFG->siteidentifier) && $this->stores_disabled()) {
+            $this->configs = [];
+            $this->definitions = [];
+            $this->reset_cache_instances();
+            $this->state = self::STATE_UNINITIALISED;
+        }
+
         if (!array_key_exists($class, $this->configs)) {
             // Create a new instance and call it to load it.
             // As part of generating store instance config we test the initialisation of stores.
@@ -76,17 +86,6 @@ class tool_forcedcache_cache_factory extends cache_factory {
         if (empty($CFG->siteidentifier)) {
             $this->set_state(self::STATE_STORES_DISABLED);
         } else {
-            // If stores were previously disabled (siteid not yet known), any
-            // definitions/caches created in that window may have their cache
-            // key permanently baked with an 'unknown' siteid, as definition key
-            // prefixes are generated once and then cached for the remainder of
-            // the request. Now that the siteid is known, throw those away so
-            // they are rebuilt with the correct siteid before real stores are used.
-            if ($this->stores_disabled()) {
-                $this->definitions = [];
-                $this->reset_cache_instances();
-            }
-
             // We cannot directly set the state to enabled from disabled.
             // So we instead start and finish an update to set STATE_READY.
             $this->updating_started();
