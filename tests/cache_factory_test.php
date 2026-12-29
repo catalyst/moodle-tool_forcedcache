@@ -16,6 +16,8 @@
 
 namespace tool_forcedcache;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
 /**
  * Tests for tool_forcedcache_cache_factory.
  *
@@ -23,8 +25,8 @@ namespace tool_forcedcache;
  * @author      Peter Burnett <peterburnett@catalyst-au.net>
  * @copyright   Catalyst IT
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers      \tool_forcedcache_cache_factory
  */
+#[CoversClass(\tool_forcedcache_cache_factory::class)]
 final class cache_factory_test extends \advanced_testcase {
     /**
      * Builds an uninitialised tool_forcedcache_cache_factory instance, bypassing its

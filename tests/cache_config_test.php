@@ -16,6 +16,8 @@
 
 namespace tool_forcedcache;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
 /**
  * Tests for tool_forcedcache_cache_config.
  *
@@ -23,8 +25,8 @@ namespace tool_forcedcache;
  * @author      Peter Burnett <peterburnett@catalyst-au.net>
  * @copyright   Catalyst IT
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers      \tool_forcedcache_cache_config
  */
+#[CoversClass(\tool_forcedcache_cache_config::class)]
 final class cache_config_test extends \advanced_testcase {
     /**
      * Temporary directory for loading config into
